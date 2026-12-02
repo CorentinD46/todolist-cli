@@ -29,13 +29,23 @@ jobs:
         ports:
           - 5432:5432
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: maven
-    - name: Build with Maven
-      run: mvn -B package --file pom.xml
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+      - name: Build with Maven
+        run: mvn -B package --file pom.xml
+      - name: jacoco-reporter
+        # You may pin to the exact commit or the version.
+        # uses: PavanMudigonda/jacoco-reporter@112997f0c32da82d8bfa4a972b4afe67a15529fe
+        uses: PavanMudigonda/jacoco-reporter@v5.2.1
+        with:
+          coverage_results_path: target/site/jacoco/jacoco.xml
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Ajouter le rapport de couverture à github summary
+        run: echo "${{ steps.jacoco.outputs.coverageSummary }}" >> $GITHUB_STEP_SUMMARY
+      
 
